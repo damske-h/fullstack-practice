@@ -1,0 +1,38 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ proposal.title }} | Votação{% endblock %}
+
+{% block content %}
+    <article>
+        <h1>{{ proposal.title }}</h1>
+        <p>{{ proposal.description }}</p>
+        <p>Proposta de {{ proposal.created_by.username }} · {{ proposal.vote_count }} votos · {{ proposal.score }} pontos</p>
+
+        {% if user.is_authenticated %}
+            <form action="{% url 'tasks:vote' proposal.pk %}" method="post">
+                {% csrf_token %}
+                {% if error_message %}<p class="error">{{ error_message }}</p>{% endif %}
+                <fieldset>
+                    <legend>Qual prioridade esta tarefa deve receber?</legend>
+                    {% for choice in proposal.priority_choices.all %}
+                        <p>
+                            <input
+                                type="radio"
+                                name="choice"
+                                id="choice-{{ choice.pk }}"
+                                value="{{ choice.pk }}"
+                                {% if current_vote.choice_id == choice.pk %}checked{% endif %}
+                            >
+                            <label for="choice-{{ choice.pk }}">
+                                {{ choice.label }} (peso {{ choice.weight }}) — {{ choice.votes }} voto{{ choice.votes|pluralize }}
+                            </label>
+                        </p>
+                    {% endfor %}
+                </fieldset>
+                <button type="submit">Votar</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Entre</a> para votar.</p>
+        {% endif %}
+    </article>
+{% endblock %}

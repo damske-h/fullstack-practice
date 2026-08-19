@@ -1,0 +1,22 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Nova proposta | Task Polls{% endblock %}
+
+{% block content %}
+    <h1>Nova proposta de tarefa</h1>
+    <p>Depois de criada, outras pessoas escolhem uma prioridade para votar.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if error_message %}<p class="error">{{ error_message }}</p>{% endif %}
+        <p>
+            <label for="title">Título</label>
+            <input type="text" name="title" id="title" value="{{ title }}" maxlength="200" required>
+        </p>
+        <p>
+            <label for="description">Descrição</label>
+            <textarea name="description" id="description" required>{{ description }}</textarea>
+        </p>
+        <button type="submit">Criar proposta</button>
+    </form>
+{% endblock %}

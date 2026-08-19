@@ -1,14 +1,46 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager</title>
-</head>
-<body>
-    <h1>{{ task.title }}</h1>
-    <p>{{ task.description }}</p>
-    <p>Created at: {{ task.created_at }}</p>
-    <p>Updated at: {{ task.updated_at }}</p>
-</body>
-</html>
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ task.title }} | Task Polls{% endblock %}
+
+{% block content %}
+    <article>
+        <h1>{{ task.title }}</h1>
+        <p>{{ task.description }}</p>
+        <p>Prioridade escolhida: {{ task.priority_score }}</p>
+        <p>Criada em {{ task.created_at|date:'d/m/Y H:i' }}</p>
+
+        <h2>Responsáveis</h2>
+        <ul>
+            {% for user in task.assignees.all %}
+                <li>{{ user.username }}</li>
+            {% empty %}
+                <li>Nenhum responsável atribuído.</li>
+            {% endfor %}
+        </ul>
+
+        {% if user.is_authenticated %}
+            {% if user in task.assignees.all %}
+                <form action="{% url 'tasks:leave_task' task.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Sair desta tarefa</button>
+                </form>
+            {% else %}
+                <form action="{% url 'tasks:join_task' task.pk %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Assumir esta tarefa</button>
+                </form>
+            {% endif %}
+
+            <form action="{% url 'tasks:status' task.pk %}" method="post">
+                {% csrf_token %}
+                <label>
+                    <input type="checkbox" name="completed" {% if task.completed %}checked{% endif %}>
+                    Tarefa concluída
+                </label>
+                <button type="submit">Atualizar status</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}">Entre</a> para atualizar o status.</p>
+        {% endif %}
+    </article>
+{% endblock %}

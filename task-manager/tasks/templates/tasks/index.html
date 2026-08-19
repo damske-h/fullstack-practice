@@ -1,20 +1,22 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager</title>
-</head>
-<body>
-    {% if latest_task_list %}
-        <ul>
-        {% for task in latest_task_list %}
-            <li>{{ task.title }}</li>
-        {% endfor %}
+{% extends 'tasks/base.html' %}
+
+{% block title %}To-do | Task Polls{% endblock %}
+
+{% block content %}
+    <h1>Lista de tarefas</h1>
+    <p>Propostas escolhidas pela comunidade para execução.</p>
+
+    {% if tasks %}
+        <ul class="task-list">
+            {% for task in tasks %}
+                <li>
+                    <input type="checkbox" disabled {% if task.completed %}checked{% endif %}>
+                    <a href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a>
+                    <span class="score">prioridade: {{ task.priority_score }}</span>
+                </li>
+            {% endfor %}
         </ul>
     {% else %}
-        <p>No tasks are available.</p>
+        <p>Nenhuma tarefa foi escolhida ainda. Vote em uma proposta.</p>
     {% endif %}
-</body>
-</html>
-
+{% endblock %}

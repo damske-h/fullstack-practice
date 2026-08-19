@@ -1,0 +1,28 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Votações | Task Polls{% endblock %}
+
+{% block content %}
+    <h1>Propostas em votação</h1>
+    <p><a href="{% url 'tasks:new_proposal' %}">Criar uma proposta</a></p>
+
+    {% if proposals %}
+        <ul class="proposal-list">
+            {% for proposal in proposals %}
+                <li>
+                    <a href="{% url 'tasks:proposal_detail' proposal.pk %}">{{ proposal.title }}</a>
+                    <span class="score">{{ proposal.total_score }} pontos · {{ proposal.total_votes }} votos</span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if user.is_staff %}
+            <form action="{% url 'tasks:choose' %}" method="post">
+                {% csrf_token %}
+                <button type="submit">Escolher proposta vencedora</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p>Não há propostas abertas.</p>
+    {% endif %}
+{% endblock %}
